@@ -81,12 +81,13 @@ input {
 .add-btn {
   background: white;
   color: black;
-  font-weight: bold;;
+  font-weight: bold;
+  padding: 10px 20px;
+  border-radius: 5px;
 }
  
 .add-btn:hover {
-  background: #3cd976;
-  border-color:#3cd976;
+  border-color:#6f6f6f;
 }
 
 .positive {

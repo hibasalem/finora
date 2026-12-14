@@ -1,5 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSession } from "@clerk/react";
 import { getDailyPerformance } from "../services/alphaVantage";
+import { createClerkSupabaseClient } from "../services/supabase";
 import { addStock, loadStocks, removeStock } from "../services/watchlist";
 
 const SKELETON_ROWS = 3;
@@ -30,6 +32,24 @@ export default function StockList({ userId }) {
   const [removingIds, setRemovingIds] = useState(() => new Set());
   const [error, setError] = useState("");
 
+  // Clerk replaces the session object when it refreshes the token, so keep the
+  // latest one in a ref and build the client only when the session itself changes.
+  const { session } = useSession();
+  const sessionRef = useRef(session);
+  useEffect(() => {
+    sessionRef.current = session;
+  }, [session]);
+  const sessionId = session?.id;
+  const supabase = useMemo(
+    () =>
+      sessionId
+        ? createClerkSupabaseClient({
+            getToken: (options) => sessionRef.current?.getToken(options),
+          })
+        : null,
+    [sessionId],
+  );
+
   function updateStock(id, changes) {
     setStocks((prev) =>
       prev.map((s) => (s.id === id ? { ...s, ...changes } : s)),
@@ -39,7 +59,7 @@ export default function StockList({ userId }) {
   // Load the user's saved watchlist, then fetch each stock's performance one by one,
   // so every row updates as soon as its own data arrives.
   useEffect(() => {
-    if (!userId) return;
+    if (!userId || !supabase) return;
     let cancelled = false;
 
     async function loadWatchlist() {
@@ -47,7 +67,7 @@ export default function StockList({ userId }) {
       setError("");
       let rows;
       try {
-        rows = await loadStocks(userId);
+        rows = await loadStocks(supabase, userId);
       } catch (err) {
         if (!cancelled) {
           setError(err.message);
@@ -83,12 +103,12 @@ export default function StockList({ userId }) {
     return () => {
       cancelled = true;
     };
-  }, [userId]);
+  }, [userId, supabase]);
 
   async function handleSubmit(e) {
     e.preventDefault();
     const sym = symbol.trim().toUpperCase();
-    if (!sym) return;
+    if (!sym || !supabase) return;
     if (stocks.some((s) => s.symbol === sym)) {
       setError(`${sym} is already in your watchlist`);
       return;
@@ -99,7 +119,7 @@ export default function StockList({ userId }) {
     try {
       // Validate the symbol before saving it.
       const { performance } = await getDailyPerformance(sym);
-      const row = await addStock(userId, sym);
+      const row = await addStock(supabase, userId, sym);
       setStocks((prev) => [
         ...prev,
         { ...row, status: "ready", performance, perfError: null },
@@ -116,7 +136,7 @@ export default function StockList({ userId }) {
     setError("");
     setRemovingIds((prev) => new Set(prev).add(stock.id));
     try {
-      await removeStock(stock.id);
+      await removeStock(supabase, stock.id);
       setStocks((prev) => prev.filter((s) => s.id !== stock.id));
     } catch (err) {
       setError(err.message);

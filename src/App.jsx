@@ -51,7 +51,7 @@ function App() {
         <Show when="signed-in">
           <div className="user-header">
             <UserButton />
-            <p>Welcome, {user?.fullName || user?.firstName}</p>
+            <p>Welcome, {user?.fullName || user?.firstName || user?.username}</p>
           </div>
           <StockList userId={user?.id} />
         </Show>

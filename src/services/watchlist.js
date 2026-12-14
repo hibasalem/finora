@@ -1,10 +1,8 @@
-import { supabase } from './supabase'
-
 const TABLE = 'watchlist'
 const COLUMNS = 'id, symbol, added_at'
 
 // Load all stocks in a user's watchlist, oldest first.
-export async function loadStocks(userId) {
+export async function loadStocks(supabase, userId) {
   const { data, error } = await supabase
     .from(TABLE)
     .select(COLUMNS)
@@ -16,7 +14,7 @@ export async function loadStocks(userId) {
 }
 
 // Add a stock to a user's watchlist and return the saved row.
-export async function addStock(userId, symbol) {
+export async function addStock(supabase, userId, symbol) {
   const { data, error } = await supabase
     .from(TABLE)
     .insert({ user_id: userId, symbol: symbol.trim().toUpperCase() })
@@ -28,7 +26,7 @@ export async function addStock(userId, symbol) {
 }
 
 // Remove a stock from the watchlist by its row id.
-export async function removeStock(id) {
+export async function removeStock(supabase, id) {
   const { error } = await supabase.from(TABLE).delete().eq('id', id)
   if (error) throw new Error(error.message)
 }
