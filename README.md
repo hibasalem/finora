@@ -22,12 +22,10 @@ A stock tracker built with React and Vite. Users sign in, build a personal watch
 
 | Technology | Used for |
 | --- | --- |
-| [React 19](https://react.dev) | Building the UI with components and hooks (`useState`, `useEffect`, `useMemo`, `useRef`) |
-| [Vite](https://vite.dev) | Development server and production build |
+| [React 19](https://react.dev) | Building the UI |
 | [Clerk](https://clerk.com) | Sign in, sign out and user accounts |
 | [Supabase](https://supabase.com) | Database that stores each user's watchlist, accessed with the Clerk session token |
 | [Alpha Vantage API](https://www.alphavantage.co) | Daily stock prices used to calculate each stock's performance |
-| [Oxlint](https://oxc.rs) | Linting the code (`npm run lint`) |
 
 ## Getting started
 
