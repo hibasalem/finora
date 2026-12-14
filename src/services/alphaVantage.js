@@ -1,8 +1,32 @@
 const BASE_URL = 'https://www.alphavantage.co/query'
 const API_KEY = import.meta.env.VITE_ALPHA_VENTAGE_KEY
 
+// Free plan allows 1 request per second; wait that long plus a 100 ms buffer.
+const RATE_LIMIT_MS = 1000
+const BUFFER_MS = 100
+const MIN_GAP_MS = RATE_LIMIT_MS + BUFFER_MS
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// Each request waits for the one before it, then for the gap since it was sent.
+let queue = Promise.resolve()
+let lastRequestAt = 0
+
+function waitForTurn() {
+  const turn = queue.then(async () => {
+    const wait = lastRequestAt + MIN_GAP_MS - Date.now()
+    if (wait > 0) await sleep(wait)
+    lastRequestAt = Date.now()
+  })
+  queue = turn
+  return turn
+}
+
 async function request(params, { signal } = {}) {
   if (!API_KEY) throw new Error('Missing VITE_ALPHA_VENTAGE_KEY in .env')
+
+  await waitForTurn()
+  if (signal?.aborted) throw new DOMException('Aborted', 'AbortError')
 
   const url = `${BASE_URL}?${new URLSearchParams({ ...params, apikey: API_KEY })}`
   const res = await fetch(url, { signal })
