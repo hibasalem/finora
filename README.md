@@ -1,16 +1,50 @@
-# React + Vite
+# Finora
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A stock tracker built with React and Vite. Users sign in, build a personal watchlist of stock symbols, and see each stock's daily performance.
 
-Currently, two official plugins are available:
+## Project description
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- A frontend web app using React, in which a signed-in user can add stocks to a watchlist by symbol, see how each one moved since the previous trading day, and remove them. The watchlist is saved per user in Supabase, so it is still there on the next sign-in.
 
-## React Compiler
+## Screenshots
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+![sign in](./screenshots/signin.png)
+![watchlist](./screenshots/watchlist.png)
 
-## Expanding the Oxlint configuration
+## Features
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+- Sign in and out with Clerk
+- Add a stock by symbol (e.g. `AAPL`); the symbol is checked against Alpha Vantage before it is saved
+- Daily performance for each stock, shown in green or red, with `N/A` when data can't be loaded
+- Watchlist saved per user in Supabase
+
+## Resources and Technologies
+
+| Technology | Used for |
+| --- | --- |
+| [React 19](https://react.dev) | Building the UI with components and hooks (`useState`, `useEffect`, `useMemo`, `useRef`) |
+| [Vite](https://vite.dev) | Development server and production build |
+| [Clerk](https://clerk.com) | Sign in, sign out and user accounts |
+| [Supabase](https://supabase.com) | Database that stores each user's watchlist, accessed with the Clerk session token |
+| [Alpha Vantage API](https://www.alphavantage.co) | Daily stock prices used to calculate each stock's performance |
+| [Oxlint](https://oxc.rs) | Linting the code (`npm run lint`) |
+
+## Getting started
+
+Create a `.env` file in the project root:
+
+```bash
+VITE_CLERK_PUBLISHABLE_KEY=your_clerk_publishable_key
+VITE_ALPHA_VENTAGE_KEY=your_alpha_vantage_key
+VITE_SUPERBASE_URL=your_supabase_url
+VITE_SUPERBASE_ANON_KEY=your_supabase_anon_key
+```
+
+Supabase needs a `watchlist` table with the columns `id`, `user_id`, `symbol` and `added_at`, and Clerk needs a JWT template named `supabase` that Supabase trusts.
+
+```bash
+npm install
+npm run dev
+```
+
+Then open [http://localhost:5173](http://localhost:5173).
